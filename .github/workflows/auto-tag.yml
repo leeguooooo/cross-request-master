@@ -1,4 +1,6 @@
 name: Auto Tag on Version Change
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 # 禁用自动标签创建 - 应该手动控制发布
 # on:
@@ -19,7 +21,7 @@ permissions:
 
 jobs:
   check-and-tag:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

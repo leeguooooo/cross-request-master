@@ -11,6 +11,8 @@ permissions:
 
 jobs:
   publish:
+    # Stays on GitHub-hosted runners: npm trusted publishing (OIDC, no token) does not accept
+    # self-hosted runners.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
