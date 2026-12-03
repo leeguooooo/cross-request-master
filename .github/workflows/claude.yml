@@ -1,4 +1,6 @@
 name: Claude Code
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 on:
   issue_comment:
@@ -13,11 +15,16 @@ on:
 jobs:
   claude:
     if: |
+      (vars.USE_HOSTED_RUNNERS == 'true' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association)) &&
+      (
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
       (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
-    runs-on: ubuntu-latest
+      )
+    # On the self-hosted `build` Mac (default) only the owner and collaborators can start it; with
+    # USE_HOSTED_RUNNERS=true it runs on GitHub-hosted runners for anyone, as before.
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     permissions:
       contents: read
       pull-requests: read

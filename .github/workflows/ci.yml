@@ -1,4 +1,6 @@
 name: CI
+# Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
+# USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
 
 on:
   push:
@@ -9,19 +11,25 @@ on:
 jobs:
   lint:
     name: Lint & Format Check
-    runs-on: ubuntu-latest
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          # per-job copy, not ~/setup-pnpm shared by every job on the self-hosted build Mac
+          dest: ${{ runner.temp }}/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'pnpm'
+          # no Actions cache on the self-hosted build Mac: its pnpm store persists there anyway
+          cache: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'pnpm' || '' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -34,19 +42,25 @@ jobs:
 
   test:
     name: Test & Coverage
-    runs-on: ubuntu-latest
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          # per-job copy, not ~/setup-pnpm shared by every job on the self-hosted build Mac
+          dest: ${{ runner.temp }}/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'pnpm'
+          # no Actions cache on the self-hosted build Mac: its pnpm store persists there anyway
+          cache: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'pnpm' || '' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -64,7 +78,9 @@ jobs:
 
   build:
     name: Build Extension
-    runs-on: ubuntu-latest
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -86,8 +102,10 @@ jobs:
             -x "package.json" \
             -x "pnpm-lock.yaml"
 
+      # Convenience copy only: GitHub artifact storage may be unavailable on this account.
       - name: Upload artifact
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: extension-${{ github.sha }}
           path: extension.zip
@@ -95,7 +113,9 @@ jobs:
 
   validate:
     name: Validate Extension
-    runs-on: ubuntu-latest
+    # GitHub-hosted when USE_HOSTED_RUNNERS is "true"; otherwise the self-hosted `build` Mac, where fork PRs must not run.
+    if: vars.USE_HOSTED_RUNNERS == 'true' || github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
