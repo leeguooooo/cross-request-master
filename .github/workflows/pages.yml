@@ -24,6 +24,11 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v4
       
+      # upload-pages-artifact archives with gtar on macOS (the self-hosted build Mac)
+      - name: GNU tar
+        if: runner.os == 'macOS'
+        run: command -v gtar >/dev/null || brew install gnu-tar
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
