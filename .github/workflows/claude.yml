@@ -1,3 +1,4 @@
+# Forks (repository owner other than leeguooooo) always run on GitHub-hosted runners: the build Mac is not theirs.
 name: Claude Code
 # Runners: the self-hosted `build` Mac (Apple Silicon) by default; set the repository variable
 # USE_HOSTED_RUNNERS=true to go back to GitHub-hosted runners.
@@ -15,7 +16,7 @@ on:
 jobs:
   claude:
     if: |
-      (vars.USE_HOSTED_RUNNERS == 'true' || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association)) &&
+      ((vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo') || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association || github.event.review.author_association || github.event.issue.author_association)) &&
       (
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
@@ -24,7 +25,7 @@ jobs:
       )
     # On the self-hosted `build` Mac (default) only the owner and collaborators can start it; with
     # USE_HOSTED_RUNNERS=true it runs on GitHub-hosted runners for anyone, as before.
-    runs-on: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
+    runs-on: ${{ (vars.USE_HOSTED_RUNNERS == 'true' || github.repository_owner != 'leeguooooo') && 'ubuntu-latest' || fromJSON('["self-hosted","build"]') }}
     permissions:
       contents: read
       pull-requests: read
