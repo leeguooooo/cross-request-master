@@ -20,12 +20,16 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          # per-job copy, not ~/setup-pnpm shared by every job on the self-hosted build Mac
+          dest: ${{ runner.temp }}/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'pnpm'
+          # no Actions cache on the self-hosted build Mac: its pnpm store persists there anyway
+          cache: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'pnpm' || '' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -47,12 +51,16 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          # per-job copy, not ~/setup-pnpm shared by every job on the self-hosted build Mac
+          dest: ${{ runner.temp }}/setup-pnpm
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'pnpm'
+          # no Actions cache on the self-hosted build Mac: its pnpm store persists there anyway
+          cache: ${{ vars.USE_HOSTED_RUNNERS == 'true' && 'pnpm' || '' }}
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
