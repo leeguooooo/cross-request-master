@@ -7,6 +7,7 @@ let serializeRequestBody = null;
 try {
   /* global importScripts */
   importScripts('src/helpers/logger.js');
+  importScripts('src/helpers/response-handler.js');
   importScripts('src/helpers/request-headers.js');
   importScripts('src/helpers/request-body.js');
   if (self.CrossRequestHelpers && self.CrossRequestHelpers.safeLogResponse) {
@@ -426,7 +427,7 @@ async function handleCrossOriginRequest(request) {
 
     if (contentType.includes('application/json') || looksLikeJsonString(responseBody)) {
       try {
-        parsedBody = JSON.parse(responseBody);
+        parsedBody = self.CrossRequestHelpers.parseResponseJson(responseBody);
         hasParsedBody = true;
         console.log('[Background] JSON 解析成功:', {
           dataType: typeof parsedBody,

@@ -1,3 +1,4 @@
+/* global module */
 /**
  * Response Handler Helper
  *
@@ -7,6 +8,22 @@
 
 (function (window) {
   'use strict';
+
+  // Preserve the literal digits before JSON numbers cross the extension boundary.
+  // Skip quoted strings, fractional numbers and exponents as complete tokens.
+  function parseResponseJson(text) {
+    if (!/\d{16}/.test(text)) return JSON.parse(text);
+    // Validate the original first so invalid input cannot become valid by quoting it.
+    JSON.parse(text);
+    const token = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+    const exact = text.replace(token, (value) => {
+      if (value[0] === '"' || /[.eE]/.test(value) || Number.isSafeInteger(Number(value))) {
+        return value;
+      }
+      return JSON.stringify(value);
+    });
+    return JSON.parse(exact);
+  }
 
   // Import bodyToString helper
   const helpers = window.CrossRequestHelpers || {};
@@ -58,7 +75,7 @@
           yapiRes = response.body;
         } else if (typeof response.body === 'string') {
           try {
-            yapiRes = JSON.parse(response.body);
+            yapiRes = parseResponseJson(response.body);
           } catch (e) {
             console.warn('[ResponseHandler] JSON 解析失败，使用原始响应:', e.message);
             yapiRes = response.body;
@@ -158,7 +175,7 @@
         parsedData = response.body;
       } else if (typeof response.body === 'string') {
         try {
-          parsedData = JSON.parse(response.body);
+          parsedData = parseResponseJson(response.body);
         } catch (e) {
           console.warn('[ResponseHandler] JSON 解析失败，使用原始响应:', e.message);
           parsedData = {
@@ -211,14 +228,16 @@
 
   // 导出到 window 对象
   window.CrossRequestHelpers = window.CrossRequestHelpers || {};
+  window.CrossRequestHelpers.parseResponseJson = parseResponseJson;
   window.CrossRequestHelpers.buildYapiCallbackParams = buildYapiCallbackParams;
   window.CrossRequestHelpers.processBackgroundResponse = processBackgroundResponse;
 
   // 支持 CommonJS 用于测试
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
+      parseResponseJson,
       buildYapiCallbackParams,
       processBackgroundResponse
     };
   }
-})(typeof window !== 'undefined' ? window : global);
+})(typeof window !== 'undefined' ? window : globalThis);

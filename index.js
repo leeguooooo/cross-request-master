@@ -7,6 +7,8 @@
   }
   win.__crossRequestLoaded = true;
 
+  const parseResponseJson = win.CrossRequestHelpers?.parseResponseJson || JSON.parse;
+
   const isYapiContext = () => {
     try {
       return !!(win.document && win.document.getElementById('yapi'));
@@ -569,7 +571,7 @@
             });
           } else if (typeof response.body === 'string') {
             try {
-              parsedData = JSON.parse(response.body);
+              parsedData = parseResponseJson(response.body);
               debugLog('[Index] 为 YApi 解析 JSON 成功:', {
                 originalType: typeof response.body,
                 parsedType: typeof parsedData,
@@ -734,7 +736,7 @@
               } else if (typeof response.body === 'string' && response.body !== '') {
                 // 非空字符串才尝试解析（空字符串不是合法的 JSON）
                 try {
-                  errorBody = JSON.parse(response.body);
+                  errorBody = parseResponseJson(response.body);
                 } catch (e) {
                   errorBody = {
                     data: {
@@ -859,7 +861,7 @@
                     debugLog('[Index] body 已是对象，直接使用');
                   } else if (typeof response.body === 'string') {
                     try {
-                      yapiRes = JSON.parse(response.body);
+                      yapiRes = parseResponseJson(response.body);
                       debugLog('[Index] 从 body 重新解析 JSON 成功');
                     } catch (e) {
                       console.warn('[Index] JSON 解析失败，使用原始响应:', e.message);
@@ -1494,7 +1496,7 @@
           } else if (typeof response.data === 'string') {
             // 尝试解析字符串为 JSON（兜底处理）
             try {
-              responseJSON = JSON.parse(response.data);
+              responseJSON = parseResponseJson(response.data);
             } catch (e) {
               // 解析失败，保持 undefined
               debugLog('[Index] responseJSON 解析失败，保持 undefined');
