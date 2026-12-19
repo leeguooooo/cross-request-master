@@ -10,7 +10,7 @@
 ### 变更
 
 - **开发模式热重载** - `pnpm dev` 改用 Extension.js：直接打开已加载扩展的 Chrome，保存代码后自动重载扩展，不再需要重复运行 `build-extension.sh`。移除 `scripts/dev.js`，新增 `pnpm build`（生成可上架的 zip）。`build-extension.sh` 与发布流程不变。
-- **Firefox 与 Edge 构建** - 新增 `pnpm dev:firefox`、`pnpm dev:edge`、`pnpm build:firefox`、`pnpm build:edge`。`manifest.json` 增加仅用于 Firefox 构建的附加组件 ID（`firefox:browser_specific_settings`），Chrome 与 Edge 构建不包含该字段。
+- **Firefox 与 Edge 构建** - 新增 `pnpm dev:firefox`、`pnpm dev:edge`、`pnpm build:firefox`、`pnpm build:edge`。`manifest.json` 增加仅用于 Firefox 构建的附加组件 ID（`firefox:browser_specific_settings`），Chrome 与 Edge 构建不包含该字段。同时声明 `data_collection_permissions` 为 `none`（Firefox 新上架必填）。
 
 ## [4.6.3] - 2026-12-12
 

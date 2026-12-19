@@ -8,7 +8,10 @@
   "homepage_url": "https://github.com/leeguooooo/cross-request-master",
   "firefox:browser_specific_settings": {
     "gecko": {
-      "id": "cross-request-master@leeguooooo.github.io"
+      "id": "cross-request-master@leeguooooo.github.io",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
     }
   },
   "action": {
