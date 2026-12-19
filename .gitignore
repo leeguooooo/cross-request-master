@@ -45,3 +45,6 @@ key.pem
 
 # Extracted extension files (temporary)
 extracted/
+
+# Extension.js local session state
+.extension-js
