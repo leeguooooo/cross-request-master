@@ -6,7 +6,7 @@
   "version": "4.6.3",
   "author": "leeguooooo",
   "homepage_url": "https://github.com/leeguooooo/cross-request-master",
-  "firefox:browser_specific_settings": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "cross-request-master@leeguooooo.github.io",
       "data_collection_permissions": {
