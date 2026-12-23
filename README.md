@@ -4,14 +4,17 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install-brightgreen.svg)](https://chrome.google.com/webstore/detail/efgjanhcajpiljllnehiinpmicghbgfm)
 
-面向 API 开发/测试的 Chrome 扩展：绕过 CORS 发请求、自动生成 cURL，并对 YApi「运行」页做增强（内嵌 cURL、路径参数 `{param}` 引导填写）。
+**在 YApi 里调试接口，把同一个请求带到终端或交给 AI 助手。**
 
-本仓库包含生态内的多个子项目：
-- `packages/yapi-mcp` — CLI / Skill（发布包名保持为 `@leeguoo/yapi-mcp`，MCP 配置作为兼容方案保留，不影响扩展打包）
-- `plugins/yapi-plugin` — Cursor 与 Claude Code 插件（已从原独立仓库 `leeguooooo/yapi-plugin` 归档并整合回本仓库）
+<p align="center">
+  <a href="#安装">安装扩展</a> · <a href="#在-yapi-中">在 YApi 中使用</a> · <a href="#文件上传formdata">文件上传</a> · <a href="#typescript-类型定义">类型定义</a>
+</p>
 
-当前推荐安装链路是 `npx skills add leeguooooo/cross-request-master -y -g` 安装 Skill，再用 `yapi config init` 初始化 `~/.yapi/config.toml`。`yapi-mcp` 已支持浏览器登录同步 Cookie（`yapi login --browser`），可用于仅支持 SSO/无法账号密码登录的 YApi 场景。
-
+| 你要做什么 | 选择哪个入口 |
+| --- | --- |
+| 在浏览器里调试接口、填写路径参数、复制 cURL | [Chrome 扩展](#安装) |
+| 在终端或编程助手里查接口 | [YApi CLI 和 Skill](packages/yapi-mcp) |
+| 在 Cursor 或 Claude Code 中使用插件 | [YApi 插件](plugins/yapi-plugin) |
 
 <p align="center">
   <img
@@ -41,6 +44,17 @@
 - Manifest V3：兼容最新 Chrome 扩展标准
 
 ## 安装
+
+<details>
+<summary>使用终端或编程助手？查看 CLI、Skill 和插件的配置方式</summary>
+
+本仓库包含生态内的多个子项目：
+- `packages/yapi-mcp` — CLI / Skill（发布包名保持为 `@leeguoo/yapi-mcp`，MCP 配置作为兼容方案保留，不影响扩展打包）
+- `plugins/yapi-plugin` — Cursor 与 Claude Code 插件（已从原独立仓库 `leeguooooo/yapi-plugin` 归档并整合回本仓库）
+
+当前推荐安装链路是 `npx skills add leeguooooo/cross-request-master -y -g` 安装 Skill，再用 `yapi config init` 初始化 `~/.yapi/config.toml`。`yapi-mcp` 已支持浏览器登录同步 Cookie（`yapi login --browser`），可用于仅支持 SSO/无法账号密码登录的 YApi 场景。
+
+</details>
 
 **Chrome Web Store（推荐）**  
 https://chrome.google.com/webstore/detail/efgjanhcajpiljllnehiinpmicghbgfm
